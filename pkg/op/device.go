@@ -258,12 +258,13 @@ func ParseDeviceAccessTokenRequest(r *http.Request, exchanger Exchanger) (*oidc.
 // the device authorization flow.
 // It implements the [IDTokenRequest] interface.
 type DeviceAuthorizationState struct {
-	ClientID string
-	Audience []string
-	Scopes   []string
-	Expires  time.Time // The time after we consider the authorization request timed-out
-	Done     bool      // The user authenticated and approved the authorization request
-	Denied   bool      // The user authenticated and denied the authorization request
+	ClientID        string
+	Audience        []string
+	IDTokenAudience []string
+	Scopes          []string
+	Expires         time.Time // The time after we consider the authorization request timed-out
+	Done            bool      // The user authenticated and approved the authorization request
+	Denied          bool      // The user authenticated and denied the authorization request
 
 	// The following fields are populated after Done == true
 	Subject  string
@@ -276,10 +277,21 @@ func (r *DeviceAuthorizationState) GetAMR() []string {
 }
 
 func (r *DeviceAuthorizationState) GetAudience() []string {
-	if !slices.Contains(r.Audience, r.ClientID) {
+	if len(r.Audience) == 0 {
 		r.Audience = append(r.Audience, r.ClientID)
 	}
 	return r.Audience
+}
+
+func (r *DeviceAuthorizationState) GetIDTokenAudience() []string {
+	var aud []string
+	if len(r.IDTokenAudience) == 0 {
+		aud = append([]string{}, r.Audience...)
+	}
+	if !slices.Contains(aud, r.ClientID) {
+		aud = append(aud, r.ClientID)
+	}
+	return aud
 }
 
 func (r *DeviceAuthorizationState) GetAuthTime() time.Time {

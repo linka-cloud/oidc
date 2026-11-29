@@ -198,6 +198,12 @@ type IDTokenRequest interface {
 	GetSubject() string
 }
 
+// IDTokenAudienceRequest optionally allows a token request to
+// specify an audience for the ID token separately from the access token.
+type IDTokenAudienceRequest interface {
+	GetIDTokenAudience() []string
+}
+
 func CreateIDToken(ctx context.Context, issuer string, request IDTokenRequest, validity time.Duration, accessToken, code string, storage Storage, client Client) (string, error) {
 	ctx, span := Tracer.Start(ctx, "CreateIDToken")
 	defer span.End()
@@ -208,7 +214,11 @@ func CreateIDToken(ctx context.Context, issuer string, request IDTokenRequest, v
 		acr = authRequest.GetACR()
 		nonce = authRequest.GetNonce()
 	}
-	claims := oidc.NewIDTokenClaims(issuer, request.GetSubject(), request.GetAudience(), exp, request.GetAuthTime(), nonce, acr, request.GetAMR(), request.GetClientID(), client.ClockSkew())
+	aud := request.GetAudience()
+	if r, ok := request.(IDTokenAudienceRequest); ok {
+		aud = r.GetIDTokenAudience()
+	}
+	claims := oidc.NewIDTokenClaims(issuer, request.GetSubject(), aud, exp, request.GetAuthTime(), nonce, acr, request.GetAMR(), request.GetClientID(), client.ClockSkew())
 	if actorReq, ok := request.(TokenActorRequest); ok {
 		claims.Actor = actorReq.GetActor()
 	}
