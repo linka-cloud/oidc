@@ -53,6 +53,9 @@ type Configuration interface {
 
 	BackChannelLogoutSupported() bool
 	BackChannelLogoutSessionSupported() bool
+
+	RegistrationEndpoint() string
+	ClientIDMetadataDocumentSupported() bool
 }
 
 type IssuerFromRequest func(r *http.Request) string
