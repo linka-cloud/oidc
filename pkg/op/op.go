@@ -12,10 +12,10 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-jose/go-jose/v4"
 	"github.com/rs/cors"
-	"github.com/zitadel/oidc/v3/internal/otel"
 	"github.com/zitadel/schema"
 	"golang.org/x/text/language"
 
+	"github.com/zitadel/oidc/v3/internal/otel"
 	httphelper "github.com/zitadel/oidc/v3/pkg/http"
 	"github.com/zitadel/oidc/v3/pkg/oidc"
 )
@@ -184,6 +184,8 @@ type Config struct {
 	DeviceAuthorization               DeviceAuthorizationConfig
 	BackChannelLogoutSupported        bool
 	BackChannelLogoutSessionSupported bool
+	RegistrationEndpoint              string
+	ClientIDMetadataDocumentSupported bool
 }
 
 // Endpoints defines endpoint routes.
@@ -451,6 +453,14 @@ func (o *Provider) BackChannelLogoutSupported() bool {
 
 func (o *Provider) BackChannelLogoutSessionSupported() bool {
 	return o.config.BackChannelLogoutSessionSupported
+}
+
+func (o *Provider) RegistrationEndpoint() string {
+	return o.config.RegistrationEndpoint
+}
+
+func (o *Provider) ClientIDMetadataDocumentSupported() bool {
+	return o.config.ClientIDMetadataDocumentSupported
 }
 
 func (o *Provider) Storage() Storage {
