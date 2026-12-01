@@ -120,6 +120,20 @@ func (mr *MockConfigurationMockRecorder) CheckSessionIframe() *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CheckSessionIframe", reflect.TypeOf((*MockConfiguration)(nil).CheckSessionIframe))
 }
 
+// ClientIDMetadataDocumentSupported mocks base method.
+func (m *MockConfiguration) ClientIDMetadataDocumentSupported() bool {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ClientIDMetadataDocumentSupported")
+	ret0, _ := ret[0].(bool)
+	return ret0
+}
+
+// ClientIDMetadataDocumentSupported indicates an expected call of ClientIDMetadataDocumentSupported.
+func (mr *MockConfigurationMockRecorder) ClientIDMetadataDocumentSupported() *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ClientIDMetadataDocumentSupported", reflect.TypeOf((*MockConfiguration)(nil).ClientIDMetadataDocumentSupported))
+}
+
 // CodeMethodS256Supported mocks base method.
 func (m *MockConfiguration) CodeMethodS256Supported() bool {
 	m.ctrl.T.Helper()
@@ -328,6 +342,20 @@ func (m *MockConfiguration) KeysEndpoint() *op.Endpoint {
 func (mr *MockConfigurationMockRecorder) KeysEndpoint() *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KeysEndpoint", reflect.TypeOf((*MockConfiguration)(nil).KeysEndpoint))
+}
+
+// RegistrationEndpoint mocks base method.
+func (m *MockConfiguration) RegistrationEndpoint() string {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RegistrationEndpoint")
+	ret0, _ := ret[0].(string)
+	return ret0
+}
+
+// RegistrationEndpoint indicates an expected call of RegistrationEndpoint.
+func (mr *MockConfigurationMockRecorder) RegistrationEndpoint() *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegistrationEndpoint", reflect.TypeOf((*MockConfiguration)(nil).RegistrationEndpoint))
 }
 
 // RequestObjectSigningAlgorithmsSupported mocks base method.
