@@ -66,6 +66,8 @@ func CreateDiscoveryConfig(ctx context.Context, config Configuration, storage Di
 		BackChannelLogoutSupported:                         config.BackChannelLogoutSupported(),
 		BackChannelLogoutSessionSupported:                  config.BackChannelLogoutSessionSupported(),
 		AuthorizationResponseIssParameterSupported:         authorizationResponseIssParameterSupported(config),
+		RegistrationEndpoint:                               config.RegistrationEndpoint(),
+		ClientIDMetadataDocumentSupported:                  config.ClientIDMetadataDocumentSupported(),
 	}
 }
 
@@ -100,6 +102,8 @@ func createDiscoveryConfigV2(ctx context.Context, config Configuration, storage 
 		BackChannelLogoutSupported:                         config.BackChannelLogoutSupported(),
 		BackChannelLogoutSessionSupported:                  config.BackChannelLogoutSessionSupported(),
 		AuthorizationResponseIssParameterSupported:         authorizationResponseIssParameterSupported(config),
+		RegistrationEndpoint:                               config.RegistrationEndpoint(),
+		ClientIDMetadataDocumentSupported:                  config.ClientIDMetadataDocumentSupported(),
 	}
 }
 
