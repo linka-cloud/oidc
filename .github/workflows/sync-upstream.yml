@@ -1,0 +1,131 @@
+
+name: Sync upstream tags
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPO: zitadel/oidc
+  BRANCH: lk
+  TAG_SUFFIX: "-lk"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream tags
+        run: |
+          git remote add upstream \
+            "https://github.com/${UPSTREAM_REPO}.git"
+
+          git fetch --no-tags upstream \
+            '+refs/tags/*:refs/upstream-tags/*'
+
+      - name: Rebase and create mirror tag
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Get upstream tags sorted by version
+          mapfile -t tags < <(
+            git for-each-ref \
+              --sort=-version:refname \
+              --format='%(refname)' \
+              refs/upstream-tags
+          )
+
+          if (( ${#tags[@]} == 0 )); then
+            echo "No upstream tags found"
+            exit 1
+          fi
+
+          latest="${tags[0]}"
+          upstream_tag="${latest#refs/upstream-tags/}"
+          mirror_tag="${upstream_tag}${TAG_SUFFIX}"
+
+          echo "Latest upstream tag: $upstream_tag"
+          echo "Mirror tag: $mirror_tag"
+
+          # Skip versions already mirrored
+          if git ls-remote --exit-code --refs \
+            --tags origin \
+            "refs/tags/${mirror_tag}" >/dev/null; then
+            echo "Mirror tag already exists. Skipping."
+            exit 0
+          fi
+
+          # Find the newest upstream tag in
+          # our current branch's ancestry
+          previous=""
+
+          for tag in "${tags[@]}"; do
+            if git merge-base --is-ancestor \
+              "$tag^{commit}" HEAD; then
+              previous="$tag"
+              break
+            fi
+          done
+
+          if [[ -z "$previous" ]]; then
+            echo "Could not identify previous upstream tag"
+            exit 1
+          fi
+
+          echo "Previous upstream base: $previous"
+
+          # Require a linear upstream upgrade
+          if ! git merge-base --is-ancestor \
+            "$previous^{commit}" "$latest^{commit}"; then
+            echo "Upstream tags are not in the same ancestry"
+            exit 1
+          fi
+
+          original_sha="$(git rev-parse HEAD)"
+
+          # Rebase fork-specific patches
+          if [[ "$previous" != "$latest" ]]; then
+            git rebase --onto \
+              "$latest^{commit}" \
+              "$previous^{commit}" \
+              "$BRANCH"
+          else
+            echo "Already based on latest upstream tag"
+          fi
+
+          # Create immutable mirror tag
+          git tag "$mirror_tag" HEAD
+
+          # Atomically push branch and tag.
+          # Fail if the remote branch changed.
+          git push --atomic \
+            --force-with-lease="refs/heads/${BRANCH}:${original_sha}" \
+            origin \
+            "HEAD:refs/heads/${BRANCH}" \
+            "refs/tags/${mirror_tag}:refs/tags/${mirror_tag}"
+
+          echo "Successfully synced $upstream_tag"
+          echo "Created mirror tag $mirror_tag"
+
